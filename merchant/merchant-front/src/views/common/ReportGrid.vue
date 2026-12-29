@@ -34,6 +34,9 @@ import InventoryReport from '@js/api/inventory/InventoryReport';
 import { export_json_to_excel } from '@js/excel/export2Excel';
 import { MessagePlugin } from 'tdesign-vue-next';
 
+// 均价、各仓库的去重种类数和各批次剩余天数不能跨行相加。
+const NON_ADDITIVE_KEYS = new Set(['averageCost', 'productCount', 'daysToExpiry']);
+
 const CONFIG = {
   warning: {
     title: '库存预警',
@@ -198,7 +201,7 @@ export default {
       const foot = { [cols[0].colKey]: '合计' };
       let hasNumeric = false;
       cols.forEach((c) => {
-        if (c.align === 'right') {
+        if (c.align === 'right' && !NON_ADDITIVE_KEYS.has(c.colKey)) {
           const sum = (this.dataList || []).reduce((acc, row) => {
             const v = Number(row[c.colKey]);
             return acc + (Number.isFinite(v) ? v : 0);
